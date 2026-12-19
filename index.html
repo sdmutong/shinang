@@ -1,0 +1,1279 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="诗囊">
+<meta name="theme-color" content="#FAFAF8">
+<title>诗囊</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+:root{
+  --bg:#FAFAF8;--card:#FFFFFF;--text:#1A1A18;--muted:#8C8C86;
+  --line:rgba(0,0,0,.09);--chip:#F0F0ED;--accent:#A83B2B;--btn:#F2F2EF;--hl:rgba(0,0,0,.075);
+  --fs:18px;
+  --serif:"Songti SC","Noto Serif SC",Songti,STSong,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;
+}
+html[data-theme="dark"]{
+  --bg:#121211;--card:#1B1B1A;--text:#EDEDE8;--muted:#8A8A84;
+  --line:rgba(255,255,255,.12);--chip:#242423;--accent:#E0604F;--btn:#242423;--hl:rgba(255,255,255,.11);
+}
+@media (prefers-color-scheme:dark){
+  html[data-theme="auto"]{
+    --bg:#121211;--card:#1B1B1A;--text:#EDEDE8;--muted:#8A8A84;
+    --line:rgba(255,255,255,.12);--chip:#242423;--accent:#E0604F;--btn:#242423;--hl:rgba(255,255,255,.11);--hl:rgba(255,255,255,.11);
+  }
+}
+html,body{height:100%;margin:0;overflow:hidden}
+body{
+  font-family:var(--sans);background:var(--bg);color:var(--text);
+  -webkit-font-smoothing:antialiased;font-size:16px;
+  touch-action:manipulation;
+}
+button{font-family:inherit;font-size:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input,textarea{font-family:inherit;font-size:16px;color:var(--text);background:var(--card);
+  border:0.5px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;outline:none;-webkit-appearance:none}
+input:focus,textarea:focus{border-color:var(--muted)}
+textarea{resize:none;line-height:1.7}
+::placeholder{color:var(--muted);opacity:.7}
+
+.view{display:none;flex-direction:column;height:100vh;height:100dvh}
+.view.active{display:flex}
+
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+
+.topbar{
+  padding:calc(env(safe-area-inset-top) + 14px) 16px 10px;
+  background:var(--bg);flex:none;
+}
+.topbar.flat{
+  display:flex;align-items:center;gap:8px;
+  padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;
+  border-bottom:0.5px solid var(--line);
+}
+.tb-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+h1{font-size:22px;font-weight:600;margin:0;letter-spacing:.06em}
+.icon-btn{
+  min-width:38px;height:38px;border-radius:19px;display:inline-flex;
+  align-items:center;justify-content:center;color:var(--text);font-size:16px;
+  padding:0 10px;
+}
+.icon-btn:active{background:var(--chip)}
+.grow{flex:1;text-align:center;font-size:16px;font-weight:500}
+
+.searchbox{position:relative;margin-bottom:12px}
+.searchbox input{
+  height:38px;border-radius:10px;padding-left:34px;border:0;background:var(--chip);
+  font-size:15px;
+}
+.searchbox svg{position:absolute;left:11px;top:11px;color:var(--muted)}
+
+.chips{display:flex;gap:8px}
+.chip{
+  height:30px;padding:0 14px;border-radius:15px;background:var(--chip);
+  font-size:14px;color:var(--muted);display:inline-flex;align-items:center;gap:5px;
+}
+.chip.active{background:var(--text);color:var(--bg)}
+.chip .n{font-size:12px;opacity:.6}
+
+ul.list{list-style:none;margin:0;padding:0 16px}
+li.item{
+  display:flex;align-items:center;gap:10px;padding:14px 0;
+  border-bottom:0.5px solid var(--line);
+}
+li.item .txt{flex:1;min-width:0}
+li.item h3{
+  font-family:var(--serif);font-size:17px;font-weight:500;margin:0 0 4px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+li.item .meta{font-size:12.5px;color:var(--muted);margin-bottom:3px}
+li.item .ex{
+  font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-family:var(--serif);opacity:.85;
+}
+.heart{width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:#C6C6C0;flex:none}
+.heart.on{color:var(--accent)}
+html[data-theme="dark"] .heart{color:#4A4A46}
+html[data-theme="dark"] .heart.on{color:var(--accent)}
+
+.empty{padding:60px 32px;text-align:center;color:var(--muted);font-size:14px;line-height:2}
+.empty b{display:block;font-size:16px;color:var(--text);font-weight:500;margin-bottom:6px}
+
+.fab-row{
+  flex:none;display:flex;gap:10px;align-items:center;
+  padding:10px 16px calc(env(safe-area-inset-bottom) + 12px);
+  border-top:0.5px solid var(--line);background:var(--bg);
+}
+.btn-play{
+  flex:1;height:46px;border-radius:12px;background:var(--chip);
+  display:flex;align-items:center;justify-content:center;gap:7px;font-size:15px;
+}
+.btn-play:active{opacity:.7}
+.btn-add{
+  width:56px;height:46px;border-radius:12px;background:var(--text);color:var(--bg);
+  display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:300;
+}
+
+.poem-scroll{padding:8px 24px 132px}
+.poem-title{
+  font-family:var(--serif);font-size:26px;font-weight:600;line-height:1.4;
+  margin:14px 0 8px;letter-spacing:.02em;
+}
+.poem-meta{font-size:14px;color:var(--muted);margin-bottom:26px}
+.poem-body{
+  font-family:var(--serif);font-size:var(--fs);line-height:2.1;
+  white-space:pre-wrap;word-break:break-word;letter-spacing:.03em;
+}
+.poem-body p{margin:0 0 .55em}
+.poem-body .stanza+.stanza{margin-top:1.1em}
+.poem-body .seg{-webkit-box-decoration-break:clone;box-decoration-break:clone;border-radius:4px;padding:1px 2px;margin:0 -2px;transition:background .15s}
+.poem-body .seg.on{background:var(--hl)}
+.detail-bar .tip{font-size:11.5px;color:var(--muted);text-align:center;margin-bottom:8px}
+.detail-bar{
+  position:absolute;left:0;right:0;bottom:0;
+  padding:10px 16px calc(env(safe-area-inset-bottom) + 12px);
+  background:linear-gradient(to top,var(--bg) 60%,transparent);
+}
+.detail-bar button{
+  width:100%;height:46px;border-radius:12px;background:var(--chip);
+  display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;
+}
+
+.form{padding:16px;display:flex;flex-direction:column;gap:14px;overflow-y:auto}
+.field{display:block}
+.field span{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ghost{
+  height:44px;border-radius:11px;border:0.5px solid var(--line);font-size:15px;width:100%;
+  background:var(--card);
+}
+.danger{height:44px;border-radius:11px;font-size:15px;color:var(--accent);width:100%;
+  border:0.5px solid var(--accent);opacity:.9}
+
+#player{
+  position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);
+  background:var(--card);border:0.5px solid var(--line);border-radius:16px;
+  padding:10px 12px;display:flex;align-items:center;gap:10px;z-index:40;
+  box-shadow:0 6px 24px rgba(0,0,0,.10);
+}
+html[data-theme="dark"] #player{box-shadow:0 6px 24px rgba(0,0,0,.45)}
+#player .pi{flex:1;min-width:0}
+#player .pt{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#player .ps{font-size:11.5px;color:var(--muted);margin-top:2px}
+.pbtn{width:36px;height:36px;border-radius:18px;display:flex;align-items:center;justify-content:center;flex:none}
+.pbtn:active{background:var(--chip)}
+.pbtn.main{background:var(--text);color:var(--bg);width:40px;height:40px;border-radius:20px}
+
+.sheet{
+  position:fixed;inset:0;background:var(--bg);z-index:60;display:none;flex-direction:column;
+  padding-top:env(safe-area-inset-top);height:100vh;height:100dvh;
+}
+.sheet.open{display:flex}
+.sheet-hd{
+  display:flex;align-items:center;gap:8px;padding:8px 10px;
+  border-bottom:0.5px solid var(--line);flex:none;
+}
+.sheet-hd .st{flex:1;text-align:center;font-size:16px;font-weight:500}
+.sheet-hd button{font-size:15px;color:var(--text);padding:8px 10px;border-radius:8px}
+.sheet-hd button:active{background:var(--chip)}
+.sheet-hd button.primary{font-weight:500}
+.sheet-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 16px calc(env(safe-area-inset-bottom) + 20px)}
+#pasteArea{min-height:200px;font-size:15px}
+
+.pend-card{
+  border:0.5px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--card);
+}
+.pend-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.pend-idx{
+  font-size:12px;color:var(--muted);background:var(--chip);border-radius:8px;padding:2px 8px;
+}
+.pend-del{font-size:12.5px;color:var(--muted);padding:4px 6px}
+.pend-card input,.pend-card textarea{border:0;background:transparent;padding:6px 0;border-radius:0}
+.pend-card input.t, .pend-card input.a{
+  width:auto;flex:1;font-size:15px;border-bottom:0.5px solid var(--line);border-radius:0;
+}
+.pend-card input.t{font-family:var(--serif);font-size:16px;font-weight:500}
+.pend-row{display:flex;gap:10px}
+.pend-card textarea{font-family:var(--serif);font-size:14px;line-height:1.9;margin-top:6px;min-height:42px}
+
+.setrow{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:15px 16px;border-bottom:0.5px solid var(--line);
+}
+.setrow .lb{font-size:15px}
+.setrow .lb small{display:block;font-size:12px;color:var(--muted);margin-top:3px;font-weight:400}
+.setrow .rt{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px}
+input[type=range]{width:150px;-webkit-appearance:none;height:2px;background:var(--line);border:0;padding:0}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--card);
+  border:0.5px solid var(--line);box-shadow:0 1px 4px rgba(0,0,0,.18);
+}
+select{
+  font-size:14px;padding:8px 10px;border-radius:9px;border:0.5px solid var(--line);
+  background:var(--card);color:var(--text);max-width:54vw;
+  text-overflow:ellipsis;
+}
+input[type=checkbox]{
+  -webkit-appearance:auto;appearance:auto;width:22px;height:22px;flex:none;
+  padding:0;border:0;border-radius:5px;background:none;accent-color:var(--accent);
+}
+.setrow .rt{flex:0 1 auto;min-width:0}
+.toast{
+  position:fixed;left:50%;bottom:90px;transform:translateX(-50%);
+  background:rgba(20,20,20,.9);color:#fff;font-size:13.5px;padding:10px 18px;border-radius:10px;
+  z-index:99;opacity:0;transition:opacity .2s;pointer-events:none;max-width:80vw;text-align:center;
+}
+.toast.show{opacity:1}
+
+/* 宽屏（iPad / 桌面）收成一栏 */
+@media (min-width:720px){
+  .view{max-width:620px;margin:0 auto;border-left:0.5px solid var(--line);border-right:0.5px solid var(--line)}
+  #player{
+    left:50%;right:auto;transform:translateX(-50%);
+    width:min(604px,calc(100% - 16px));
+  }
+  .sheet{max-width:620px;margin:0 auto;border-left:0.5px solid var(--line);border-right:0.5px solid var(--line)}
+  .toast{bottom:110px}
+}
+.section-title{padding:22px 16px 6px;font-size:12.5px;color:var(--muted);letter-spacing:.08em}
+</style>
+</head>
+<body>
+
+<section id="v-list" class="view active">
+  <div class="topbar">
+    <div class="tb-row">
+      <h1>诗囊</h1>
+      <button class="icon-btn" id="btnSet" aria-label="设置">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/>
+        </svg>
+      </button>
+    </div>
+    <div class="searchbox">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/>
+      </svg>
+      <input id="q" type="search" placeholder="搜索标题、作者、诗句" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+    </div>
+    <div class="chips">
+      <button class="chip active" data-f="all">全部 <span class="n" id="cAll">0</span></button>
+      <button class="chip" data-f="fav">收藏 <span class="n" id="cFav">0</span></button>
+    </div>
+  </div>
+  <div class="scroll" id="listScroll">
+    <ul class="list" id="list"></ul>
+    <div id="empty" class="empty" hidden></div>
+    <div id="sentinel" style="height:1px"></div>
+  </div>
+  <div class="fab-row">
+    <button class="btn-play" id="btnPlayAll">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3l16 9-16 9z"/></svg>
+      <span id="playAllLabel">顺序连读</span>
+    </button>
+    <button class="btn-add" id="btnAdd" aria-label="添加">＋</button>
+  </div>
+</section>
+
+<section id="v-detail" class="view" style="position:relative">
+  <div class="topbar flat">
+    <button class="icon-btn" data-back aria-label="返回">‹</button>
+    <div class="grow"></div>
+    <button class="icon-btn" id="dFav" aria-label="收藏"></button>
+    <button class="icon-btn" id="dEdit" style="font-size:14px">编辑</button>
+  </div>
+  <div class="scroll poem-scroll" id="detailScroll">
+    <div class="poem-title" id="dTitle"></div>
+    <div class="poem-meta" id="dMeta"></div>
+    <div class="poem-body" id="dBody"></div>
+  </div>
+  <div class="detail-bar">
+    <div class="tip">点诗中任意一句，从这一句开始往下读</div>
+    <button id="dPlay">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3l16 9-16 9z"/></svg>
+      从头朗读
+    </button>
+  </div>
+</section>
+
+<section id="v-edit" class="view">
+  <div class="topbar flat">
+    <button class="icon-btn" data-back aria-label="返回">‹</button>
+    <div class="grow" id="eHead">编辑</div>
+    <button class="icon-btn" id="eSave" style="font-size:15px;font-weight:500">保存</button>
+  </div>
+  <div class="form scroll">
+    <label class="field"><span>标题</span><input id="eTitle" placeholder="如：念奴娇·赤壁怀古"></label>
+    <div class="two">
+      <label class="field"><span>作者</span><input id="eAuthor" placeholder="苏轼"></label>
+      <label class="field"><span>朝代</span><input id="eDyn" placeholder="宋"></label>
+    </div>
+    <label class="field"><span>正文</span><textarea id="eBody" rows="14" placeholder="粘贴或输入诗句"></textarea></label>
+    <button class="danger" id="eDel" hidden>删除这一首</button>
+    <div style="height:40px"></div>
+  </div>
+</section>
+
+<section id="v-set" class="view">
+  <div class="topbar flat">
+    <button class="icon-btn" data-back aria-label="返回">‹</button>
+    <div class="grow">设置</div>
+    <div style="width:38px"></div>
+  </div>
+  <div class="scroll">
+    <div class="section-title">朗读</div>
+    <div class="setrow">
+      <div class="lb">语速<small id="rateVal">1.0 倍</small></div>
+      <div class="rt"><input type="range" id="rate" min="0.6" max="1.6" step="0.1" value="1"></div>
+    </div>
+    <div class="setrow">
+      <div class="lb">朗读音色<small>系统自带语音</small></div>
+      <div class="rt"><select id="voice"></select></div>
+    </div>
+    <div class="setrow">
+      <div class="lb">先念标题和作者<small>连读时便于分辨</small></div>
+      <div class="rt"><input type="checkbox" id="readMeta" style="width:22px;height:22px"></div>
+    </div>
+
+    <div class="section-title">阅读</div>
+    <div class="setrow">
+      <div class="lb">正文字号<small id="fsVal">18 px</small></div>
+      <div class="rt"><input type="range" id="fs" min="15" max="28" step="1" value="18"></div>
+    </div>
+    <div class="setrow">
+      <div class="lb">外观</div>
+      <div class="rt">
+        <select id="theme">
+          <option value="auto">跟随系统</option>
+          <option value="light">浅色</option>
+          <option value="dark">深色</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="section-title">数据</div>
+    <div class="setrow">
+      <div class="lb">导出备份<small>存到 iCloud 云盘或文件 App</small></div>
+      <div class="rt"><button class="icon-btn" id="btnExport" style="font-size:14px;color:var(--text)">导出</button></div>
+    </div>
+    <div class="setrow">
+      <div class="lb">复制备份<small>复制成文本，另一台设备直接粘贴导入</small></div>
+      <div class="rt"><button class="icon-btn" id="btnCopy" style="font-size:14px;color:var(--text)">复制</button></div>
+    </div>
+    <div class="setrow">
+      <div class="lb">导入备份<small>合并到现有诗库，不会覆盖</small></div>
+      <div class="rt"><button class="icon-btn" id="btnImport" style="font-size:14px;color:var(--text)">导入</button></div>
+    </div>
+    <div class="setrow">
+      <div class="lb">清空诗库<small>会删除全部诗词，请先导出</small></div>
+      <div class="rt"><button class="icon-btn" id="btnClear" style="font-size:14px;color:var(--accent)">清空</button></div>
+    </div>
+    <input type="file" id="fileInput" accept=".json,application/json" hidden>
+
+    <div class="section-title">关于</div>
+    <div class="setrow" style="border:0">
+      <div class="lb" style="font-size:13px;color:var(--muted);line-height:1.9">
+        诗囊 · 本地版<br>
+        数据只保存在这台设备里，不会上传。换设备或清理浏览器数据前，请先导出备份。
+      </div>
+    </div>
+    <div style="height:40px"></div>
+  </div>
+</section>
+
+<div id="player" hidden>
+  <div class="pi">
+    <div class="pt" id="pTitle">—</div>
+    <div class="ps" id="pSub">—</div>
+  </div>
+  <button class="pbtn" id="pPrev" aria-label="上一首">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zm3 7l11-7v14z"/></svg>
+  </button>
+  <button class="pbtn main" id="pToggle" aria-label="播放"></button>
+  <button class="pbtn" id="pNext" aria-label="下一首">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5l11 7-11 7z"/></svg>
+  </button>
+  <button class="pbtn" id="pMode" style="font-size:11px;color:var(--muted);width:34px">顺序</button>
+</div>
+
+<div class="sheet" id="sheet">
+  <div class="sheet-hd">
+    <button id="shCancel">取消</button>
+    <div class="st">添加诗词</div>
+    <button id="shSave" class="primary" hidden>保存</button>
+  </div>
+  <div class="sheet-body">
+    <div id="pasteStep">
+      <textarea id="pasteArea" placeholder="把诗词粘贴到这里。
+
+多首之间用一行分隔线隔开：--- 或 —— 或 === 都可以；分隔线下面就是下一首。
+
+不写分隔线的话整段就算一首，里面的空行只当分段（词的上下阕），不再拆成多首。
+
+从另一台设备传过来的备份 JSON 也可以直接粘进来，会自动识别成导入。"></textarea>
+      <div style="height:12px"></div>
+      <button class="ghost" id="btnParse" style="background:var(--text);color:var(--bg);border:0">识别</button>
+      <div style="height:10px"></div>
+      <div style="display:flex;gap:10px">
+        <button class="ghost" id="btnClip">从剪贴板粘贴</button>
+        <button class="ghost" id="btnManual">手动填写</button>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);line-height:1.9;margin-top:18px">
+        识别只做格式上的初步猜测，标题、作者、正文都会列出来让你核对修改，确认无误再保存。
+      </p>
+    </div>
+    <div id="pendStep" hidden>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <span style="font-size:13px;color:var(--muted)" id="pendCount"></span>
+        <button style="font-size:13px;color:var(--muted)" id="btnReParse">重新粘贴</button>
+      </div>
+      <div id="pendList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+var $ = function(s,r){return (r||document).querySelector(s)};
+var $$ = function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var KEY = 'shinang.v1';
+
+var state = { poems: [], settings: { fontSize:18, rate:1, voiceURI:'', readMeta:true, theme:'auto' } };
+var view = 'list', filter = 'all', query = '';
+var curDetailId = null, editId = null, curSegs = [];
+var currentList = [], rendered = 0, PAGE = 120;
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7) }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;') }
+var toastTimer;
+function toast(msg){
+  var t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove('show') }, 2000);
+}
+
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(!raw) return;
+    var d = JSON.parse(raw);
+    if(d && Array.isArray(d.poems)) state.poems = d.poems;
+    if(d && d.settings) for(var k in d.settings) if(k in state.settings) state.settings[k] = d.settings[k];
+  }catch(e){ setTimeout(function(){ toast('本地数据读取失败') }, 600) }
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify({ poems: state.poems, settings: state.settings })) }
+  catch(e){ toast('保存失败：空间可能已满，请先导出备份') }
+}
+function getPoem(id){ for(var i=0;i<state.poems.length;i++) if(state.poems[i].id===id) return state.poems[i]; return null }
+
+/* ---------- 列表 ---------- */
+function visiblePoems(){
+  var arr = state.poems.slice();
+  if(filter==='fav') arr = arr.filter(function(p){ return p.fav });
+  var q = query.trim().toLowerCase().replace(/\s+/g,'');
+  if(q){
+    arr = arr.filter(function(p){
+      var hay = ((p.title||'')+' '+(p.author||'')+' '+(p.dynasty||'')+' '+(p.body||'')).toLowerCase().replace(/\s+/g,'');
+      return hay.indexOf(q) > -1;
+    });
+  }
+  return arr;
+}
+function updateCounts(){
+  $('#cAll').textContent = state.poems.length;
+  $('#cFav').textContent = state.poems.filter(function(p){return p.fav}).length;
+}
+function itemHTML(p,i){
+  var first = (p.body||'').replace(/\s+/g,' ').replace(/^[ ：:]+/,'').trim();
+  if(first.length>28) first = first.slice(0,28) + '…';
+  var meta = [p.dynasty,p.author].filter(Boolean).join(' · ');
+  return '<li class="item" data-id="'+p.id+'">'+
+    '<div class="txt">'+
+      '<h3>'+(esc(p.title)||'无题')+'</h3>'+
+      (meta?'<div class="meta">'+esc(meta)+'</div>':'')+
+      '<div class="ex">'+esc(first)+'</div>'+
+    '</div>'+
+    '<button class="heart'+(p.fav?' on':'')+'" data-fav="'+p.id+'" aria-label="收藏">'+heartSVG(p.fav)+'</button>'+
+  '</li>';
+}
+function heartSVG(on){
+  return on
+    ? '<svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.6l-1.6-1.45C5.5 14.5 2.6 11.9 2.6 8.66 2.6 6.06 4.66 4.05 7.2 4.05c1.72 0 3.32.9 4.2 2.3h1.2c.88-1.4 2.48-2.3 4.2-2.3 2.54 0 4.6 2.01 4.6 4.61 0 3.24-2.9 5.84-7.8 10.49L12 20.6z"/></svg>'
+    : '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20.6l-1.6-1.45C5.5 14.5 2.6 11.9 2.6 8.66 2.6 6.06 4.66 4.05 7.2 4.05c1.72 0 3.32.9 4.2 2.3h1.2c.88-1.4 2.48-2.3 4.2-2.3 2.54 0 4.6 2.01 4.6 4.61 0 3.24-2.9 5.84-7.8 10.49L12 20.6z"/></svg>';
+}
+function renderList(){
+  currentList = visiblePoems();
+  rendered = 0;
+  $('#list').innerHTML = '';
+  appendChunk();
+  updateCounts();
+  var em = $('#empty');
+  if(!currentList.length){
+    em.hidden = false;
+    if(!state.poems.length){
+      em.innerHTML = '<b>诗囊还空着</b>把喜欢的诗词粘进来，<br>标题、作者、诗句都能搜到。<br>还能一路念给你听。';
+    }else{
+      em.innerHTML = query ? '<b>没找到</b>换个词试试，或者搜正文里的一句。' : '<b>收藏夹是空的</b>在诗句上点一下红心，就能单独连读。';
+    }
+  }else em.hidden = true;
+  $('#playAllLabel').textContent = filter==='fav' ? '连读收藏' : '顺序连读';
+}
+function appendChunk(){
+  if(rendered >= currentList.length) return;
+  var slice = currentList.slice(rendered, rendered+PAGE);
+  rendered += slice.length;
+  var html = '';
+  for(var i=0;i<slice.length;i++) html += itemHTML(slice[i],i);
+  $('#list').insertAdjacentHTML('beforeend', html);
+}
+var io = null;
+function initObserver(){
+  if(io) io.disconnect();
+  io = new IntersectionObserver(function(es){
+    if(es[0].isIntersecting) appendChunk();
+  }, { root: $('#listScroll'), rootMargin: '400px' });
+  io.observe($('#sentinel'));
+}
+
+/* ---------- 视图切换 ---------- */
+function showView(name, push){
+  $$('.view').forEach(function(v){ v.classList.remove('active') });
+  $('#v-'+name).classList.add('active');
+  view = name;
+  if(push !== false) history.pushState({v:name}, '');
+}
+window.addEventListener('popstate', function(){
+  if(view !== 'list'){
+    $$('.view').forEach(function(v){ v.classList.remove('active') });
+    $('#v-list').classList.add('active');
+    view = 'list';
+  }
+});
+
+/* ---------- 详情 ---------- */
+function openDetail(id, push){
+  var p = getPoem(id); if(!p) return;
+  curDetailId = id;
+  $('#dTitle').textContent = p.title || '无题';
+  var meta = [p.dynasty, p.author].filter(Boolean).join(' · ');
+  $('#dMeta').textContent = meta;
+  var B = buildPoem(p);
+  curSegs = B.segs;
+  $('#dBody').innerHTML = B.stanzas.map(function(stanza){
+    return '<div class="stanza">' + stanza.map(function(spans){
+      return '<p>' + spans.map(function(s){
+        return '<span class="seg" data-seg="'+s.i+'">'+esc(s.t)+'</span>';
+      }).join('') + '</p>';
+    }).join('') + '</div>';
+  }).join('');
+  $('#dFav').innerHTML = heartSVG(p.fav);
+  $('#dFav').style.color = p.fav ? 'var(--accent)' : '';
+  $('#detailScroll').scrollTop = 0;
+  showView('detail', push);
+}
+
+/* ---------- 编辑 ---------- */
+function openEdit(id, push){
+  editId = id || null;
+  var p = id ? getPoem(id) : null;
+  $('#eHead').textContent = p ? '编辑诗词' : '新增诗词';
+  $('#eTitle').value = p ? (p.title||'') : '';
+  $('#eAuthor').value = p ? (p.author||'') : '';
+  $('#eDyn').value = p ? (p.dynasty||'') : '';
+  $('#eBody').value = p ? (p.body||'') : '';
+  $('#eDel').hidden = !p;
+  showView('edit', push);
+}
+function saveEdit(){
+  var title = $('#eTitle').value.trim();
+  var body = $('#eBody').value.trim();
+  if(!title && !body){ toast('标题和正文至少填一个'); return }
+  if(!title){ title = body.split('\n')[0].slice(0,20) }
+  if(editId){
+    var p = getPoem(editId);
+    if(p){ p.title = title; p.author = $('#eAuthor').value.trim(); p.dynasty = $('#eDyn').value.trim(); p.body = body; }
+  }else{
+    state.poems.unshift({ id: uid(), title: title, author: $('#eAuthor').value.trim(), dynasty: $('#eDyn').value.trim(), body: body, fav: false, at: Date.now() });
+  }
+  save(); renderList();
+  history.back();
+  setTimeout(function(){ if(view==='list') openDetail(editId||state.poems[0].id) }, 60);
+}
+
+/* ---------- 粘贴识别 ---------- */
+var DYN = ['先秦','秦','汉','魏晋','南北朝','隋','唐','五代','北宋','南宋','宋','元','明','清','近现代','当代','现代','未知'];
+var DYN_RE = DYN.join('|');
+
+function norm(t){
+  return t.replace(/\r\n?/g,'\n').replace(/\u00a0/g,' ').replace(/[\u3000]/g,' ')
+          .replace(/[ \t]+$/gm,'').replace(/\n{3,}/g,'\n\n').trim();
+}
+// 只认「分隔线」：一行里只有 - – — ― = _ * # ~ + · • 这些符号才拆首。
+// 横线类（中文破折号 —— 也算）2 个起，其余 3 个起。
+var SEP_RE = /^\s*(?:(?:[-–—―=_*#~+·•][ \t]*){3,}|(?:[—―–－][ \t]*){2,})$/;
+
+function splitBlocks(text){
+  var lines = text.split('\n');
+  var hasSep = lines.some(function(l){ return SEP_RE.test(l) });
+  if(!hasSep){
+    // 没有分隔线：整段就是一首，空行原样留着（段落/上下阕）
+    var one = lines.map(function(s){ return s.trim() });
+    while(one.length && !one[0]) one.shift();
+    while(one.length && !one[one.length-1]) one.pop();
+    return one.length ? [one] : [];
+  }
+  var blocks = [], cur = [];
+  lines.forEach(function(raw){
+    var l = raw.trim();
+    if(SEP_RE.test(l)){
+      if(cur.length) blocks.push(cur);
+      cur = [];
+      return;
+    }
+    cur.push(l);
+  });
+  if(cur.length) blocks.push(cur);
+  // 每块去掉首尾空行，丢掉只有空行的块
+  return blocks.map(function(b){
+    while(b.length && !b[0]) b.shift();
+    while(b.length && !b[b.length-1]) b.pop();
+    return b;
+  }).filter(function(b){ return b.length > 0 });
+}
+function isTitleLine(line){
+  if(!line) return false;
+  if(/^《.+》/.test(line)) return true;
+  if(/[。！？；，、：]$/.test(line)) return false;
+  return line.length <= 22;
+}
+function parseName(line){
+  var s = line.trim();
+  var m;
+  m = s.match(new RegExp('^[〔\\[（(]\\s*('+DYN_RE+')\\s*[〕\\]）)]\\s*(.{1,12})$'));
+  if(m) return { dynasty: m[1], author: m[2].replace(/[·・].*$/,'').trim() };
+  m = s.match(new RegExp('^('+DYN_RE+')\\s*[·・]\\s*(.{1,12})$'));
+  if(m) return { dynasty: m[1], author: m[2].trim() };
+  m = s.match(new RegExp('^('+DYN_RE+')\\s+([^\\s]{1,10})$'));
+  if(m) return { dynasty: m[1], author: m[2].trim() };
+  m = s.match(new RegExp('^([^\\s（(\\[〔]{1,10})\\s*[（(\\[〔]\\s*('+DYN_RE+')\\s*[）)\\]〕]$'));
+  if(m) return { dynasty: m[2], author: m[1].trim() };
+  m = s.match(/^(?:作者|文)\s*[:：]\s*(.{1,14})$/);
+  if(m) return { dynasty:'', author: m[1].trim() };
+  return null;
+}
+function cleanNote(s){
+  return s.replace(/[（(]\s*(?:选自|摘自|注释|作者简介)[^）)]*[）)]/g,'')
+          .replace(/^\s*[—\-]{2,}\s*(?:选自|摘自).*$/,'').trim();
+}
+function parseBlock(lines){
+  // L 保留空行（用于正文分段/分阕），只去掉开头和连续的空行
+  var L = [];
+  (lines || []).forEach(function(s){
+    var c = cleanNote(String(s == null ? '' : s).trim());
+    if(!c && (!L.length || !L[L.length-1])) return;
+    L.push(c);
+  });
+  while(L.length && !L[L.length-1]) L.pop();
+
+  var out = { title:'', author:'', dynasty:'', body:'' };
+  if(!L.length) return out;
+  var nonBlank = function(){ return L.filter(function(x){ return !!x }).length };
+  var dropLead = function(){ while(L.length && !L[0]) L.shift() };
+
+  var first = L[0];
+  var mt = first.match(/^《(.+?)》\s*(.*)$/);
+  var pnFirst = /[。！？]/.test(first) ? null : parseName(first);
+  if(mt){
+    out.title = mt[1].trim().replace(/^《|》$/g,'');
+    var rest = mt[2].trim();
+    if(rest){ var pn = parseName(rest); if(pn){ out.author = pn.author; out.dynasty = pn.dynasty } else out.author = rest }
+    L.shift(); dropLead();
+  } else if(pnFirst && nonBlank() > 1){
+    out.author = pnFirst.author;
+    out.dynasty = pnFirst.dynasty;
+    L.shift(); dropLead();
+  } else if(isTitleLine(first) && nonBlank() > 1){
+    out.title = first.replace(/^《|》$/g,'').trim();
+    L.shift(); dropLead();
+  }
+
+  if(L.length && nonBlank() > 1){
+    var pn2 = parseName(L[0]);
+    var nextLine = '';
+    for(var k = 1; k < L.length; k++){ if(L[k]){ nextLine = L[k]; break } }
+    if(pn2 && !out.author){
+      out.author = pn2.author; out.dynasty = pn2.dynasty;
+      L.shift(); dropLead();
+    } else if(!out.author && L[0].length <= 10 && !/[。！？；，、]/.test(L[0]) && /[。！？]/.test(nextLine)){
+      out.author = L[0].trim();
+      L.shift(); dropLead();
+    }
+  }
+
+  out.body = L.join('\n').trim();
+  if(!out.title && out.body){
+    out.title = shortTitle(out.body.split('\n')[0]);
+  }
+  return out;
+}
+function shortTitle(s){
+  var t = String(s||'').replace(/^\s*\d+[.、)）]\s*/,'').split(/[。！？；，、：,]/)[0].trim();
+  if(t.length > 16) t = t.slice(0,16) + '…';
+  return t;
+}
+
+var pending = [];
+function autoGrow(t){
+  t.style.height = 'auto';
+  if(t.scrollHeight > 0) t.style.height = (t.scrollHeight + 2) + 'px';
+}
+function renderPending(){
+  $('#pendCount').textContent = pending.length ? ('识别出 ' + pending.length + ' 首，点开可以改') : '没有识别到内容';
+  $('#pendList').innerHTML = pending.map(function(p,i){
+    return '<div class="pend-card">'+
+      '<div class="pend-hd"><span class="pend-idx">第 '+(i+1)+' 首</span>'+
+        '<button class="pend-del" data-del="'+i+'">移除</button></div>'+
+      '<input class="t" data-i="'+i+'" data-f="title" value="'+esc(p.title)+'" placeholder="标题">'+
+      '<div class="pend-row">'+
+        '<input class="a" data-i="'+i+'" data-f="dynasty" value="'+esc(p.dynasty)+'" placeholder="朝代">'+
+        '<input class="a" data-i="'+i+'" data-f="author" value="'+esc(p.author)+'" placeholder="作者">'+
+      '</div>'+
+      '<textarea data-i="'+i+'" data-f="body" rows="1" placeholder="正文">'+esc(p.body)+'</textarea>'+
+    '</div>';
+  }).join('');
+  $$('#pendList textarea').forEach(autoGrow);
+  $('#shSave').hidden = !pending.length;
+  $('#shSave').textContent = pending.length > 1 ? ('保存 ' + pending.length + ' 首') : '保存';
+}
+function importPoems(arr){
+  var added = 0, dup = 0;
+  (arr||[]).forEach(function(p){
+    if(!p || (!p.title && !p.body)) return;
+    var t = p.title || '无题';
+    var exist = state.poems.some(function(q){ return q.title===t && (q.body||'')===(p.body||'') });
+    if(exist){ dup++; return }
+    state.poems.push({ id: uid(), title:t, author:p.author||'', dynasty:p.dynasty||'', body:p.body||'', fav:!!p.fav, at: p.at||Date.now() });
+    added++;
+  });
+  if(added){ save(); renderList() }
+  return { added:added, dup:dup };
+}
+function tryImportJSON(text){
+  var t = String(text||'').trim();
+  if(t.charAt(0) !== '{' && t.charAt(0) !== '[') return false;
+  var d;
+  try{ d = JSON.parse(t) }catch(e){ return false }
+  var arr = Array.isArray(d) ? d : (d && d.poems);
+  if(!Array.isArray(arr) || !arr.length) return false;
+  var r = importPoems(arr);
+  closeSheet();
+  $('#pasteArea').value = '';
+  if(!r.added) toast('备份里 ' + r.dup + ' 首都已经在诗库里了');
+  else toast('已从备份导入 ' + r.added + ' 首' + (r.dup ? ('，跳过重复 ' + r.dup + ' 首') : ''));
+  return true;
+}
+function doParse(){
+  var rawIn = $('#pasteArea').value || '';
+  if(!rawIn.trim()){ toast('还没有内容'); return }
+  var c0 = rawIn.trim().charAt(0);
+  if(c0 === '{' || c0 === '['){
+    if(tryImportJSON(rawIn)) return;
+    toast('这段像是备份数据，但里面没有读到诗词'); return;
+  }
+  var raw = norm(rawIn);
+  var blocks = splitBlocks(raw);
+  pending = blocks.map(parseBlock).filter(function(p){ return (p.body||p.title) });
+  if(!pending.length){ toast('没有识别到内容'); return }
+  $('#pasteStep').hidden = true;
+  $('#pendStep').hidden = false;
+  renderPending();
+  $('#pendStep').scrollIntoView({ block:'start' });
+}
+function commitPending(){
+  if(!pending.length) return;
+  var added = 0, dup = 0;
+  pending.forEach(function(p){
+    var exist = state.poems.some(function(q){ return q.title===p.title && (q.author||'')===(p.author||'') });
+    if(exist){ dup++; return }
+    state.poems.unshift({ id: uid(), title:p.title||'无题', author:p.author||'', dynasty:p.dynasty||'', body:p.body||'', fav:false, at: Date.now() });
+    added++;
+  });
+  save();
+  closeSheet();
+  renderList();
+  $('#pasteArea').value = '';
+  toast(added + ' 首已存入' + (dup ? '，' + dup + ' 首重复已跳过' : ''));
+}
+
+/* ---------- 朗读 ---------- */
+var P = { ids:[], i:0, playing:false, segs:[], si:0, token:0, mode:'seq' };
+var voices = [];
+
+function loadVoices(){
+  try{ voices = window.speechSynthesis.getVoices() }catch(e){ voices = [] }
+  var zh = voices.filter(function(v){ return /^zh/i.test(v.lang) || /Chinese|中文|普通话|Mandarin/i.test(v.name) });
+  if(zh.length) voices = zh;
+  var sel = $('#voice');
+  if(!sel) return;
+  sel.innerHTML = voices.map(function(v){
+    return '<option value="'+esc(v.voiceURI)+'">'+esc(v.name)+'</option>';
+  }).join('') || '<option value="">默认语音</option>';
+  if(state.settings.voiceURI) sel.value = state.settings.voiceURI;
+}
+function pickVoice(){
+  if(!voices.length) loadVoices();
+  if(state.settings.voiceURI){
+    for(var i=0;i<voices.length;i++) if(voices[i].voiceURI===state.settings.voiceURI) return voices[i];
+  }
+  for(var j=0;j<voices.length;j++) if(/zh[-_]CN/i.test(voices[j].lang)) return voices[j];
+  return voices[0] || null;
+}
+function splitKeep(t, chars){
+  var out = [], cur = '';
+  for(var i=0;i<t.length;i++){
+    cur += t[i];
+    if(chars.indexOf(t[i]) > -1){ out.push(cur); cur = '' }
+  }
+  if(cur.trim()) out.push(cur);
+  return out;
+}
+function splitSentences(t){
+  var out = [];
+  splitKeep(t, '。！？；!?;').forEach(function(s){
+    if(s.length <= 46) { if(s.trim()) out.push(s.trim()) }
+    else splitKeep(s, '，、,：').forEach(function(x){ if(x.trim()) out.push(x.trim()) });
+  });
+  return out;
+}
+function buildPoem(p){
+  var segs = [], stanzas = [], n = 0;
+  if(state.settings.readMeta){
+    var head = (p.title||'').replace(/[·・]/g,'，');
+    var who = [p.dynasty, p.author].filter(Boolean).join('，');
+    if(who) head = head + '。' + who;
+    if(head){ segs.push({ t:head, k:'meta' }); n++; }
+  }
+  (p.body||'').split(/\n{2,}/).forEach(function(st){
+    var lines = st.split(/\n+/).filter(function(s){ return s.trim() });
+    if(!lines.length) return;
+    var stanza = [];
+    lines.forEach(function(line){
+      var parts = splitSentences(line);
+      if(!parts.length) parts = [line];
+      var spans = parts.map(function(s){
+        var item = { t:s, i:n };
+        segs.push({ t:s, k:'body' });
+        n++;
+        return item;
+      });
+      stanza.push(spans);
+    });
+    stanzas.push(stanza);
+  });
+  return { segs: segs, stanzas: stanzas };
+}
+function startPlayback(ids, startIdx){
+  if(!ids || !ids.length){ toast('这里还没有可以朗读的诗词'); return }
+  P.ids = ids.slice();
+  P.i = Math.max(0, startIdx || 0);
+  P.token++;
+  P.playing = true;
+  speakCurrent();
+  requestWake();
+}
+function speakCurrent(startSi){
+  if(!P.playing) return;
+  if(P.i >= P.ids.length || P.i < 0){
+    if(P.mode === 'random'){ P.i = randIdx(); }
+    else { stopPlayback(true); return }
+  }
+  var p = getPoem(P.ids[P.i]);
+  if(!p){ P.i++; speakCurrent(); return }
+  P.segs = buildPoem(p).segs.map(function(s){ return s.t });
+  P.si = Math.max(0, startSi || 0);
+  updatePlayer();
+  highlightSeg();
+  speakNext();
+}
+function speakNext(){
+  var token = P.token;
+  if(!P.playing) return;
+  if(P.si >= P.segs.length){ P.i++; speakCurrent(); return }
+  var txt = P.segs[P.si];
+  highlightSeg();
+  var u = new SpeechSynthesisUtterance(txt);
+  var v = pickVoice();
+  u.lang = v ? (v.lang || 'zh-CN') : 'zh-CN';
+  if(v) u.voice = v;
+  u.rate = Number(state.settings.rate) || 1;
+  u.pitch = 1;
+  u.onend = function(){
+    if(token !== P.token) return;
+    P.si++; speakNext();
+  };
+  u.onerror = function(e){
+    if(token !== P.token) return;
+    if(e && (e.error === 'interrupted' || e.error === 'canceled')) return;
+    P.si++;
+    setTimeout(function(){ if(token === P.token) speakNext() }, 150);
+  };
+  try{ window.speechSynthesis.speak(u) }catch(e){ setTimeout(speakNext, 300) }
+}
+function playFromDetail(seg){
+  var ids = visiblePoems().map(function(p){ return p.id });
+  var idx = ids.indexOf(curDetailId);
+  if(idx < 0){ ids = [curDetailId]; idx = 0 }
+  P.ids = ids;
+  P.i = idx;
+  P.token++;
+  P.playing = true;
+  speakCurrent(seg);
+  requestWake();
+}
+function highlightSeg(){
+  var body = $('#dBody');
+  if(!body) return;
+  $$('.seg.on', body).forEach(function(el){ el.classList.remove('on') });
+  if(view !== 'detail' || !P.ids.length) return;
+  var pid = P.ids[P.i];
+  if(!pid) return;
+  if(pid !== curDetailId){
+    if(!P.playing) return;
+    openDetail(pid, false);
+  }
+  var el = body.querySelector('.seg[data-seg="'+P.si+'"]');
+  if(!el) return;
+  el.classList.add('on');
+  var sc = $('#detailScroll');
+  if(!sc) return;
+  var r = el.getBoundingClientRect(), cr = sc.getBoundingClientRect();
+  if(r.top < cr.top + 50 || r.bottom > cr.bottom - 90){
+    sc.scrollTo({ top: sc.scrollTop + (r.top - cr.top) - cr.height * 0.4, behavior:'smooth' });
+  }
+}
+function randIdx(){
+  if(P.ids.length <= 1) return 0;
+  var n = P.i;
+  for(var k=0;k<8 && n===P.i;k++) n = Math.floor(Math.random()*P.ids.length);
+  return n;
+}
+function stopPlayback(done){
+  P.playing = false;
+  P.token++;
+  try{ window.speechSynthesis.cancel() }catch(e){}
+  releaseWake();
+  updatePlayer();
+  if(done) toast('读完了');
+}
+function pausePlayback(){
+  P.playing = false;
+  P.token++;
+  try{ window.speechSynthesis.cancel() }catch(e){}
+  releaseWake();
+  updatePlayer();
+}
+function togglePlay(){
+  if(P.playing){ pausePlayback() }
+  else if(P.segs && P.segs.length && P.ids.length){ P.playing = true; P.token++; speakNext(); requestWake(); updatePlayer() }
+  else { playFromList(0) }
+}
+function playFromList(startIdx){
+  var ids = visiblePoems().map(function(p){ return p.id });
+  if(!ids.length){ toast('诗库是空的'); return }
+  startPlayback(ids, startIdx||0);
+}
+function updatePlayer(){
+  var bar = $('#player');
+  if(!P.ids.length || !P.segs.length){ bar.hidden = true }
+  else{
+    var p = getPoem(P.ids[P.i]);
+    bar.hidden = false;
+    $('#pTitle').textContent = p ? (p.title||'无题') : '—';
+    $('#pSub').textContent = (p ? [p.dynasty,p.author].filter(Boolean).join(' · ') : '') +
+      '　第 ' + (P.i+1) + '/' + P.ids.length + ' 首';
+    $('#pToggle').innerHTML = P.playing
+      ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>'
+      : '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3l16 9-16 9z"/></svg>';
+    $('#pMode').textContent = P.mode === 'seq' ? '顺序' : '随机';
+    $('#pMode').style.color = P.mode === 'seq' ? 'var(--muted)' : 'var(--accent)';
+  }
+}
+var wake = null;
+function requestWake(){
+  try{
+    if('wakeLock' in navigator && !wake){
+      navigator.wakeLock.request('screen').then(function(l){
+        wake = l;
+        l.addEventListener('release', function(){ wake = null });
+      }).catch(function(){});
+    }
+  }catch(e){}
+}
+function releaseWake(){ try{ if(wake){ wake.release(); wake = null } }catch(e){} }
+if('speechSynthesis' in window){
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+  setTimeout(loadVoices, 300);
+}
+
+/* ---------- 设置 ---------- */
+function applySettings(){
+  document.documentElement.setAttribute('data-theme', state.settings.theme || 'auto');
+  document.documentElement.style.setProperty('--fs', state.settings.fontSize + 'px');
+  var m = document.querySelector('meta[name=theme-color]');
+  var dark = state.settings.theme === 'dark' ||
+    (state.settings.theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  if(m) m.setAttribute('content', dark ? '#121211' : '#FAFAF8');
+}
+function initSettingsUI(){
+  $('#rate').value = state.settings.rate;
+  $('#rateVal').textContent = Number(state.settings.rate).toFixed(1) + ' 倍';
+  $('#fs').value = state.settings.fontSize;
+  $('#fsVal').textContent = state.settings.fontSize + ' px';
+  $('#theme').value = state.settings.theme;
+  $('#readMeta').checked = !!state.settings.readMeta;
+  loadVoices();
+}
+function download(name, text){
+  var blob = new Blob([text], { type:'application/json' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(url); a.remove() }, 1500);
+}
+function backupText(){
+  return JSON.stringify({ app:'诗囊', version:1, exportedAt:new Date().toISOString(), poems: state.poems }, null, 1);
+}
+function backupName(){
+  var d = new Date(), p = function(n){ return n<10?'0'+n:''+n };
+  return '诗囊备份-' + d.getFullYear() + p(d.getMonth()+1) + p(d.getDate()) + '.json';
+}
+function copyText(txt, okMsg){
+  var done = function(){ toast(okMsg || '已复制') };
+  var fail = function(){
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = txt; ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, txt.length);
+      var ok = document.execCommand('copy');
+      ta.remove();
+      if(ok) done(); else toast('复制失败，请改用「导出」');
+    }catch(e){ toast('复制失败，请改用「导出」') }
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done, fail);
+  } else fail();
+}
+
+/* ---------- 事件 ---------- */
+function bind(){
+  $('#q').addEventListener('input', function(e){ query = e.target.value; renderList() });
+  $$('.chip').forEach(function(c){
+    c.addEventListener('click', function(){
+      $$('.chip').forEach(function(x){ x.classList.remove('active') });
+      c.classList.add('active');
+      filter = c.dataset.f;
+      renderList();
+    });
+  });
+  $('#list').addEventListener('click', function(e){
+    var fv = e.target.closest('[data-fav]');
+    if(fv){
+      e.stopPropagation();
+      var p = getPoem(fv.dataset.fav);
+      if(p){ p.fav = !p.fav; save(); fv.classList.toggle('on', p.fav); fv.innerHTML = heartSVG(p.fav); updateCounts() }
+      return;
+    }
+    var li = e.target.closest('li.item');
+    if(li) openDetail(li.dataset.id);
+  });
+  $('#btnPlayAll').addEventListener('click', function(){ playFromList(0) });
+  $('#btnAdd').addEventListener('click', function(){ openSheet() });
+  $('#btnSet').addEventListener('click', function(){ initSettingsUI(); showView('set') });
+
+  $$('[data-back]').forEach(function(b){ b.addEventListener('click', function(){ history.back() }) });
+
+  $('#dFav').addEventListener('click', function(){
+    var p = getPoem(curDetailId); if(!p) return;
+    p.fav = !p.fav; save();
+    $('#dFav').innerHTML = heartSVG(p.fav);
+    $('#dFav').style.color = p.fav ? 'var(--accent)' : '';
+    renderList();
+  });
+  $('#dEdit').addEventListener('click', function(){ openEdit(curDetailId) });
+  $('#dPlay').addEventListener('click', function(){ playFromDetail(0) });
+  $('#dBody').addEventListener('click', function(e){
+    var s = e.target.closest('[data-seg]');
+    if(!s){
+      var pp = e.target.closest('p');
+      if(pp) s = pp.querySelector('[data-seg]');
+    }
+    if(!s) return;
+    playFromDetail(+s.dataset.seg);
+  });
+
+  $('#eSave').addEventListener('click', saveEdit);
+  $('#eDel').addEventListener('click', function(){
+    var p = getPoem(editId); if(!p) return;
+    if(!confirm('删除《' + (p.title||'无题') + '》？此操作不可恢复。')) return;
+    state.poems = state.poems.filter(function(x){ return x.id !== editId });
+    if(P.ids.indexOf(editId) > -1) stopPlayback(false);
+    save(); renderList(); history.back();
+  });
+
+  $('#pToggle').addEventListener('click', togglePlay);
+  $('#pPrev').addEventListener('click', function(){
+    if(!P.ids.length) return;
+    P.i = Math.max(0, P.i - 1); P.token++; P.playing = true; speakCurrent(); requestWake();
+  });
+  $('#pNext').addEventListener('click', function(){
+    if(!P.ids.length) return;
+    P.i = P.mode === 'random' ? randIdx() : Math.min(P.ids.length - 1, P.i + 1);
+    P.token++; P.playing = true; speakCurrent(); requestWake();
+  });
+  $('#pMode').addEventListener('click', function(){
+    P.mode = P.mode === 'seq' ? 'random' : 'seq';
+    updatePlayer();
+    toast(P.mode === 'seq' ? '顺序连读' : '随机连读');
+  });
+
+  $('#btnParse').addEventListener('click', doParse);
+  $('#btnClip').addEventListener('click', function(){
+    var ta = $('#pasteArea');
+    if(navigator.clipboard && navigator.clipboard.readText){
+      navigator.clipboard.readText().then(function(t){
+        if(!t){ toast('剪贴板里没有文本'); return }
+        ta.value = t;
+        toast('已读取剪贴板，点「识别」');
+      }, function(){
+        ta.focus(); toast('请长按输入框，选「粘贴」');
+      });
+    } else {
+      ta.focus(); toast('请长按输入框，选「粘贴」');
+    }
+  });
+  $('#btnReParse').addEventListener('click', function(){
+    $('#pasteStep').hidden = false; $('#pendStep').hidden = true; $('#shSave').hidden = true;
+  });
+  $('#btnManual').addEventListener('click', function(){
+    closeSheet(); openEdit(null);
+  });
+  $('#pendList').addEventListener('input', function(e){
+    var t = e.target;
+    if(t.dataset && t.dataset.i != null){
+      pending[+t.dataset.i][t.dataset.f] = t.value;
+      if(t.tagName === 'TEXTAREA') autoGrow(t);
+    }
+  });
+  $('#pendList').addEventListener('click', function(e){
+    var d = e.target.closest('[data-del]');
+    if(d){ pending.splice(+d.dataset.del, 1); renderPending() }
+  });
+  $('#shCancel').addEventListener('click', closeSheet);
+  $('#shSave').addEventListener('click', commitPending);
+
+  $('#rate').addEventListener('input', function(e){
+    state.settings.rate = Number(e.target.value);
+    $('#rateVal').textContent = Number(state.settings.rate).toFixed(1) + ' 倍';
+    save();
+  });
+  $('#fs').addEventListener('input', function(e){
+    state.settings.fontSize = Number(e.target.value);
+    $('#fsVal').textContent = state.settings.fontSize + ' px';
+    applySettings(); save();
+  });
+  $('#theme').addEventListener('change', function(e){
+    state.settings.theme = e.target.value; applySettings(); save();
+  });
+  $('#readMeta').addEventListener('change', function(e){
+    state.settings.readMeta = e.target.checked; save();
+  });
+  $('#voice').addEventListener('change', function(e){
+    state.settings.voiceURI = e.target.value; save();
+  });
+
+  $('#btnExport').addEventListener('click', function(){
+    if(!state.poems.length){ toast('诗库还是空的'); return }
+    download(backupName(), backupText());
+    toast('已导出');
+  });
+  $('#btnCopy').addEventListener('click', function(){
+    if(!state.poems.length){ toast('诗库还是空的'); return }
+    copyText(backupText(), '备份已复制，去另一台设备「从剪贴板粘贴」');
+  });
+  $('#btnImport').addEventListener('click', function(){ $('#fileInput').click() });
+  $('#fileInput').addEventListener('change', function(e){
+    var f = e.target.files && e.target.files[0]; if(!f) return;
+    var r = new FileReader();
+    r.onload = function(){
+      try{
+        var d = JSON.parse(r.result);
+        var arr = Array.isArray(d) ? d : d.poems;
+        if(!Array.isArray(arr)) throw new Error('bad');
+        var res = importPoems(arr);
+        toast('导入 ' + res.added + ' 首' + (res.dup ? ('，跳过重复 ' + res.dup + ' 首') : ''));
+      }catch(err){ toast('文件格式不对，导入失败') }
+      e.target.value = '';
+    };
+    r.readAsText(f);
+  });
+  $('#btnClear').addEventListener('click', function(){
+    if(!confirm('清空全部 ' + state.poems.length + ' 首诗词？建议先导出备份。')) return;
+    state.poems = []; save(); renderList(); toast('已清空');
+  });
+}
+
+function openSheet(){
+  pending = [];
+  $('#pasteArea').value = '';
+  $('#pasteStep').hidden = false;
+  $('#pendStep').hidden = true;
+  $('#shSave').hidden = true;
+  $('#sheet').classList.add('open');
+  setTimeout(function(){ $('#pasteArea').focus() }, 200);
+}
+function closeSheet(){ $('#sheet').classList.remove('open'); try{ window.speechSynthesis.cancel() }catch(e){} }
+
+/* ---------- 启动 ---------- */
+load();
+applySettings();
+initSettingsUI();
+bind();
+renderList();
+initObserver();
+
+if(!state.poems.length){
+  state.poems = [
+    { id: uid(), title:'念奴娇·赤壁怀古', author:'苏轼', dynasty:'宋', fav:true,
+      body:'大江东去，浪淘尽，千古风流人物。\n故垒西边，人道是，三国周郎赤壁。\n乱石穿空，惊涛拍岸，卷起千堆雪。\n江山如画，一时多少豪杰。\n\n遥想公瑾当年，小乔初嫁了，雄姿英发。\n羽扇纶巾，谈笑间，樯橹灰飞烟灭。\n故国神游，多情应笑我，早生华发。\n人生如梦，一尊还酹江月。', at: Date.now() },
+    { id: uid(), title:'定风波·莫听穿林打叶声', author:'苏轼', dynasty:'宋', fav:false,
+      body:'莫听穿林打叶声，何妨吟啸且徐行。\n竹杖芒鞋轻胜马，谁怕？一蓑烟雨任平生。\n\n料峭春风吹酒醒，微冷，山头斜照却相迎。\n回首向来萧瑟处，归去，也无风雨也无晴。', at: Date.now() },
+    { id: uid(), title:'锦瑟', author:'李商隐', dynasty:'唐', fav:false,
+      body:'锦瑟无端五十弦，一弦一柱思华年。\n庄生晓梦迷蝴蝶，望帝春心托杜鹃。\n沧海月明珠有泪，蓝田日暖玉生烟。\n此情可待成追忆，只是当时已惘然。', at: Date.now() }
+  ];
+  save();
+  renderList();
+}
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+}
+
+})();
+</script>
+</body>
+</html>
